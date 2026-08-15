@@ -53,6 +53,57 @@ In auto-hide mode, only the bar on the display whose saved edge the pointer
 reaches is revealed. The visibility selection is stored in
 `~/.local/state/omarchy/per-monitor-bar/visibility-mode`.
 
+### Optional visibility shortcut
+
+The plugin does **not** change Hyprland keybindings. If you want
+<kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>SPACE</kbd> to cycle the three
+visibility modes, add the following helper as
+`~/.config/hypr/scripts/bar-visibility-mode-toggle.sh` and make it executable:
+
+```bash
+#!/bin/bash
+set -euo pipefail
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/per-monitor-bar"
+state_file="$state_dir/visibility-mode"
+current="always"
+
+if [[ -r "$state_file" ]]; then
+  current="$(<"$state_file")"
+fi
+
+case "$current" in
+  always) next="auto"; label="Auto-hide" ;;
+  auto) next="disabled"; label="Disabled" ;;
+  *) next="always"; label="Always show" ;;
+esac
+
+mkdir -p -- "$state_dir"
+temporary_file="$(mktemp "$state_dir/.visibility-mode.XXXXXX")"
+printf '%s\n' "$next" >"$temporary_file"
+mv -f -- "$temporary_file" "$state_file"
+
+omarchy-notification-send "Top bar" "$label" -g "󰍹"
+```
+
+```bash
+chmod +x ~/.config/hypr/scripts/bar-visibility-mode-toggle.sh
+```
+
+Then add this to your user-managed `~/.config/hypr/bindings.lua`. It replaces
+Omarchy's standard top-bar toggle on that key:
+
+```lua
+hl.unbind("SUPER + SHIFT + SPACE")
+o.bind("SUPER + SHIFT + SPACE", "Cycle top bar visibility mode", "~/.config/hypr/scripts/bar-visibility-mode-toggle.sh")
+```
+
+Reload and verify the configuration after saving:
+
+```bash
+hyprctl reload && hyprctl configerrors
+```
+
 ## Update or remove
 
 ```bash
