@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "per-monitor-bar",
+  "name": "Per-monitor bar",
+  "version": "1.0.0",
+  "author": "Priyesh Bhawsar",
+  "description": "An Omarchy bar with independently movable bars on every display",
+  "kinds": [
+    "bar"
+  ],
+  "entryPoints": {
+    "bar": "Bar.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.bar"
+  }
+}
